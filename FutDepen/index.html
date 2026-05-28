@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FutDepen | Gestao de Partidas</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">FD</div>
+          <div>
+            <strong>FutDepen</strong>
+            <span>Gestao de partidas</span>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Principal">
+          <button class="nav-item active" data-view="dashboard" title="Painel"><span>H</span>Painel</button>
+          <button class="nav-item" data-view="matches" title="Partidas"><span>P</span>Partidas</button>
+          <button class="nav-item" data-view="athletes" title="Atletas"><span>A</span>Atletas</button>
+          <button class="nav-item" data-view="teams" title="Times"><span>T</span>Times</button>
+          <button class="nav-item" data-view="payments" title="Pagamentos"><span>R$</span>Pagamentos</button>
+        </nav>
+
+        <div class="sidebar-note">
+          <span>Dados salvos neste navegador</span>
+          <button id="resetData" class="text-button">Restaurar exemplo</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Centro operacional</p>
+            <h1>Controle de partidas</h1>
+          </div>
+          <button class="primary-button" id="openMatchModal"><span>+</span>Nova partida</button>
+        </header>
+
+        <section id="dashboardView" class="view active">
+          <div class="metrics-grid" id="metricsGrid"></div>
+
+          <div class="content-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Agenda</p>
+                  <h2>Proximas partidas</h2>
+                </div>
+                <button class="ghost-button" data-view-jump="matches">Ver todas</button>
+              </div>
+              <div id="upcomingMatches" class="stack"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Prioridades</p>
+                  <h2>Pendencias</h2>
+                </div>
+              </div>
+              <div id="pendingList" class="stack"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="matchesView" class="view">
+          <div class="toolbar">
+            <label class="search-field">
+              <span>Buscar</span>
+              <input id="matchSearch" type="search" placeholder="Time, local ou responsavel" />
+            </label>
+            <div class="segmented" aria-label="Filtro de status">
+              <button class="segment active" data-status="all">Todas</button>
+              <button class="segment" data-status="scheduled">Agendadas</button>
+              <button class="segment" data-status="live">Em jogo</button>
+              <button class="segment" data-status="finished">Finalizadas</button>
+            </div>
+          </div>
+          <div id="matchesList" class="match-list"></div>
+        </section>
+
+        <section id="athletesView" class="view">
+          <div class="content-grid teams-layout">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Cadastro de atletas</p>
+                  <h2>Atletas registrados</h2>
+                </div>
+              </div>
+              <div id="athletesList" class="record-list"></div>
+            </section>
+
+            <section class="panel compact-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Novo registro</p>
+                  <h2>Atleta</h2>
+                </div>
+              </div>
+              <form id="athleteForm" class="form">
+                <label>Nome completo<input id="athleteName" required maxlength="48" placeholder="Ex.: Carlos Silva" /></label>
+                <label>Telefone<input id="athletePhone" maxlength="24" placeholder="(00) 00000-0000" /></label>
+                <label>
+                  Tipo
+                  <select id="athleteType">
+                    <option value="monthly">Mensalista</option>
+                    <option value="single">Avulso</option>
+                  </select>
+                </label>
+                <label>Valor padrao<input id="athleteAmount" type="number" min="0" step="0.01" value="0" /></label>
+                <label>
+                  Situacao
+                  <select id="athleteStatus">
+                    <option value="active">Ativo</option>
+                    <option value="paused">Pausado</option>
+                  </select>
+                </label>
+                <button class="primary-button" type="submit">Salvar atleta</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section id="teamsView" class="view">
+          <div class="content-grid teams-layout">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Elencos</p>
+                  <h2>Times cadastrados</h2>
+                </div>
+              </div>
+              <div id="teamsList" class="team-grid"></div>
+            </section>
+
+            <section class="panel compact-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Cadastro rapido</p>
+                  <h2>Novo time</h2>
+                </div>
+              </div>
+              <form id="teamForm" class="form">
+                <label>Nome do time<input id="teamName" required maxlength="32" placeholder="Ex.: Vila Norte" /></label>
+                <label>Cor<input id="teamColor" type="color" value="#2677ff" /></label>
+                <div class="field-group">
+                  <span>Atletas adimplentes</span>
+                  <div id="eligibleAthletes" class="checkbox-list"></div>
+                </div>
+                <button class="primary-button" type="submit">Salvar time</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section id="paymentsView" class="view">
+          <div class="content-grid teams-layout">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Financeiro</p>
+                  <h2>Pagamentos</h2>
+                </div>
+                <div class="totals-strip" id="paymentTotals"></div>
+              </div>
+              <div id="paymentsList" class="record-list"></div>
+            </section>
+
+            <section class="panel compact-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Novo lancamento</p>
+                  <h2>Pagamento</h2>
+                </div>
+              </div>
+              <form id="paymentForm" class="form">
+                <label>Atleta<select id="paymentAthlete" required></select></label>
+                <label>
+                  Tipo
+                  <select id="paymentType">
+                    <option value="monthly">Mensalidade</option>
+                    <option value="single">Avulso</option>
+                  </select>
+                </label>
+                <label>Competencia ou data<input id="paymentDate" type="date" required /></label>
+                <label>Valor<input id="paymentAmount" type="number" min="0" step="0.01" required /></label>
+                <label>
+                  Status
+                  <select id="paymentStatus">
+                    <option value="paid">Pago</option>
+                    <option value="pending">Pendente</option>
+                  </select>
+                </label>
+                <label>Observacoes<textarea id="paymentNotes" rows="3" placeholder="Pix, dinheiro, referencia do jogo..."></textarea></label>
+                <button class="primary-button" type="submit">Salvar pagamento</button>
+              </form>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="matchModal" class="modal">
+      <form id="matchForm" method="dialog" class="modal-card">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Partida</p>
+            <h2 id="matchModalTitle">Nova partida</h2>
+          </div>
+          <button class="icon-button" value="cancel" type="button" id="closeMatchModal" title="Fechar">x</button>
+        </div>
+
+        <input type="hidden" id="matchId" />
+        <div class="form-grid">
+          <label>Mandante<select id="homeTeam" required></select></label>
+          <label>Visitante<select id="awayTeam" required></select></label>
+          <label>Data<input id="matchDate" type="date" required /></label>
+          <label>Hora<input id="matchTime" type="time" required /></label>
+          <label>Local<input id="matchVenue" required maxlength="48" placeholder="Campo 1" /></label>
+          <label>Responsavel<input id="matchOwner" maxlength="40" placeholder="Organizador" /></label>
+          <label>
+            Status
+            <select id="matchStatus">
+              <option value="scheduled">Agendada</option>
+              <option value="live">Em jogo</option>
+              <option value="finished">Finalizada</option>
+            </select>
+          </label>
+          <div class="score-fields">
+            <label>Gols mandante<input id="homeScore" type="number" min="0" value="0" /></label>
+            <label>Gols visitante<input id="awayScore" type="number" min="0" value="0" /></label>
+          </div>
+        </div>
+
+        <label>Observacoes<textarea id="matchNotes" rows="3" placeholder="Arbitragem, uniforme, materiais, pagamentos..."></textarea></label>
+
+        <div class="modal-actions">
+          <button class="danger-button" id="deleteMatch" type="button">Excluir</button>
+          <div>
+            <button class="ghost-button" id="cancelMatch" type="button">Cancelar</button>
+            <button class="primary-button" type="submit">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="emptyTemplate">
+      <div class="empty-state">
+        <strong>Nada por aqui ainda</strong>
+        <span>Crie uma partida ou ajuste os filtros.</span>
+      </div>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
